@@ -188,6 +188,23 @@ enum CLI {
         "ExitPlanMode": "A plan is ready for your review",
     ]
 
+    /// MCP tools whose prompt is a picker, not a yes/no: you choose which apps, sites or folders to
+    /// grant, and Claude passes that choice into the tool. A plain Allow from Clawd can't carry it,
+    /// so Claude's own prompt stays open and the session keeps waiting. Matched on the MCP tool's
+    /// own name, whichever server it comes from (computer use, the browser, folder access).
+    private static let pickers: Set<String> = [
+        "request_access", "request_full_control", "request_directory", "request_folder_access",
+    ]
+
+    /// Why Clawd should point you to Claude Code instead of showing an Allow card, if it should.
+    static func needsYourAnswer(_ tool: String) -> String? {
+        if let why = needsYou[tool] { return why }
+        if tool.hasPrefix("mcp__"), let name = tool.components(separatedBy: "__").last, pickers.contains(name) {
+            return "Choose what to allow in Claude"
+        }
+        return nil
+    }
+
     // MARK: - Hook
 
     private static func printJSON(_ obj: [String: Any]) {
@@ -211,7 +228,7 @@ enum CLI {
             send(["event": "resolved", "session": session, "key": requestKey(payload)])
             send(["event": "thinking"])
         case "PermissionRequest":
-            if let why = needsYou[tool] {
+            if let why = needsYourAnswer(tool) {
                 send(["event": "attention", "message": why])
                 return   // no decision: Claude Code shows its own prompt
             }

@@ -167,6 +167,9 @@ command, file, or URL, the project, and how many requests are waiting. Click **A
 - Settings deny rules still win: an Allow from Clawd can't override a rule that blocks a tool.
 - Claude's questions (AskUserQuestion) and plan reviews (ExitPlanMode) never get Allow or Deny buttons,
   because they need your real answer. Clawd just tells you one is waiting and leaves it to Claude Code.
+  The same goes for access requests where you pick what to grant, such as computer use or the browser
+  asking for apps or sites (`request_access`), or a request for a folder: a plain Allow can't carry
+  your choice, so Claude's own picker would keep the session waiting.
 
 You can talk to it yourself from any script. `bin/clawd` forwards to the app binary, so with the app in
 Applications you can also call `/Applications/Clawd.app/Contents/MacOS/Clawd` directly:
